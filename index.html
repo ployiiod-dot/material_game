@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เกมแยกประเภทวัสดุ</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f7fb;--card:#fff;--tx:#1b2430;--mut:#5b6777;--bd:#d9e1ec;--pri:#2563eb;--ok:#16a34a;--no:#dc2626;--wn:#f59e0b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1621;--card:#1a2332;--tx:#e8eef7;--mut:#9aa8bb;--bd:#2b3a50;--pri:#60a5fa;--ok:#4ade80;--no:#f87171;--wn:#fbbf24;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1621;--card:#1a2332;--tx:#e8eef7;--mut:#9aa8bb;--bd:#2b3a50;--pri:#60a5fa;--ok:#4ade80;--no:#f87171;--wn:#fbbf24;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-family:"Sarabun","Noto Sans Thai",system-ui,sans-serif;line-height:1.35}
+.w{max-width:560px;height:100%;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.scr{display:none;flex:1;min-height:0;flex-direction:column;gap:8px}.scr.on{display:flex}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+h1{font-size:1.35rem;margin:0 0 4px}
+.mut{color:var(--mut);font-size:.85rem}
+label{display:block;font-weight:600;margin:8px 0 3px}
+input{width:100%;padding:10px;font:inherit;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:10px 8px}
+button.main{background:var(--pri);color:#fff;border:0;width:100%;font-weight:700}
+.top{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mut)}
+.tm{display:flex;align-items:center;gap:8px;font-weight:700}
+.bar{flex:1;height:10px;background:var(--bd);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--ok)}
+.item{text-align:center;padding:8px}.em{font-size:2.8rem;line-height:1.1}.nm{font-size:1.15rem;font-weight:700}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-height:0}
+.g button{font-size:.92rem;display:flex;align-items:center;justify-content:center;text-align:center}
+.g button{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--tx);font-weight:600}.g button:disabled{color:var(--tx)}.g .c0{--c:#2563eb}.g .c1{--c:#64748b}.g .c2{--c:#ea580c}.g .c3{--c:#9333ea}.g button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.g button.no{background:var(--no);color:#fff;border-color:var(--no)}.g button.ok:disabled,.g button.no:disabled{color:#fff}
+.fb{font-size:.85rem;min-height:3.9em;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--bd);overflow:hidden}
+.big{font-size:2.6rem;font-weight:800;text-align:center;color:var(--pri);line-height:1.1}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:8px}
+.st div{background:var(--bg);border-radius:10px;padding:6px 2px;font-size:.8rem}.st b{display:block;font-size:1.15rem}
+.chips{display:flex;flex-wrap:wrap;gap:4px;font-size:.72rem;margin-top:4px}
+.chips span{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:1px 6px}
+</style></head><body><div class="w">
+
+<div id="s1" class="scr on"><div class="card">
+<h1>🔬 เกมแยกประเภทวัสดุ</h1>
+<div class="mut">จัดวัสดุให้ถูกประเภทภายใน 15 วินาที/ข้อ ยิ่งตอบถูกและเร็ว ยิ่งได้คะแนนมาก (ข้อละ 50–100 คะแนน)</div>
+<label for="gp">เลขที่กลุ่ม</label><input id="gp" inputmode="numeric" placeholder="เช่น 3">
+<label for="rm">ห้องเรียน</label><input id="rm" placeholder="เช่น ม.5/2">
+<div id="err" class="mut" style="color:var(--no);min-height:1.3em"></div>
+<button class="main" onclick="start()">เริ่มเล่น</button></div></div>
+
+<div id="s2" class="scr">
+<div class="top"><span id="who"></span><span id="sc"></span></div>
+<div class="tm"><span id="tt">15.0</span><div class="bar"><i id="tb"></i></div><span class="mut" id="qn"></span></div>
+<div class="card item"><div class="em" id="em"></div><div class="nm" id="nm"></div></div>
+<div class="g" id="opts"></div>
+<div id="fb" class="fb"></div>
+<button class="main" id="nx" onclick="next()">ข้อต่อไป</button>
+</div>
+
+<div id="s3" class="scr"><div class="card">
+<div class="mut" id="who2" style="text-align:center"></div>
+<div class="mut" style="text-align:center">🎉 คะแนนรวม (จากความถูกต้องและเวลา)</div>
+<div class="big" id="fs"></div><div id="msg" style="text-align:center;font-weight:600"></div>
+<div class="st"><div>✅ ถูก<b id="o"></b></div><div>❌ ผิด<b id="x"></b></div><div>⏱️ เวลารวม<b id="t"></b></div></div>
+<div class="mut" id="av" style="text-align:center;margin-top:6px"></div>
+<div class="mut" style="margin-top:6px">ข้อที่ผิด/หมดเวลา</div><div class="chips" id="wr"></div>
+</div><button class="main" style="margin-top:auto" onclick="start(true)">เล่นอีกครั้ง</button></div>
+</div>
+<script>
+const C=[["พอลิเมอร์แบบเส้น","1.1 พอลิเมอร์แบบเส้น"],["พอลิเมอร์แบบกิ่ง","1.2 พอลิเมอร์แบบกิ่ง"],["พอลิเมอร์แบบร่างแห","1.3 พอลิเมอร์แบบร่างแห"],["โลหะ","2. โลหะ"],["เซรามิก","3. เซรามิก"],["วัสดุคอมโพสิต","4. วัสดุคอมโพสิต (วัสดุผสม)"]];
+const D=[
+["🥤","แก้วน้ำพลาสติกใส (PET)","พอลิเมอร์แบบเส้น","สายโซ่ยาวเรียงตัวเป็นเส้น หลอมซ้ำได้"],
+["🪣","ถังพลาสติกแข็ง (HDPE)","พอลิเมอร์แบบเส้น","HDPE มีโซ่เส้นตรงเรียงชิดกันจึงแข็งแรง"],
+["🚰","ท่อน้ำ PVC (ระบบประปา)","พอลิเมอร์แบบเส้น","PVC เป็นพอลิเมอร์สายโซ่เส้นตรง"],
+["🧵","เส้นใยไนลอน","พอลิเมอร์แบบเส้น","ไนลอนมีโซ่ยาวเป็นเส้นตรง ดึงเป็นเส้นใยได้"],
+["🥪","ฟิล์มห่ออาหาร (LDPE)","พอลิเมอร์แบบกิ่ง","LDPE มีโซ่สาขาแตกแขนง จึงอ่อนนุ่มและยืดหยุ่น"],
+["🧴","ขวดบีบนิ่ม (LDPE)","พอลิเมอร์แบบกิ่ง","โซ่แตกกิ่งทำให้จัดเรียงไม่แน่น ความหนาแน่นต่ำ"],
+["🍳","ด้ามจับหม้อ (เบกาไลต์)","พอลิเมอร์แบบร่างแห","โซ่เชื่อมขวางกันเป็นโครงข่าย ทนความร้อน หลอมไม่ได้"],
+["🍽️","จานเมลามีน","พอลิเมอร์แบบร่างแห","เมลามีนเป็นเทอร์โมเซต มีพันธะเชื่อมขวางสามมิติ"],
+["🍯","กาวอีพอกซี 2 ตอน","พอลิเมอร์แบบร่างแห","เมื่อผสมแล้วเกิดพันธะเชื่อมขวางแข็งตัวถาวร"],
+["🧤","ถุงมือยางหนา (ยางวัลคาไนซ์)","พอลิเมอร์แบบร่างแห","ใช้กำมะถันเชื่อมขวางโซ่ยางเป็นร่างแห"],
+["🔌","สายไฟทองแดง","โลหะ","นำไฟฟ้าดี ดึงเป็นเส้นได้"],
+["🥫","กระป๋องอาหาร (เหล็กเคลือบดีบุก)","โลหะ","ทำจากเหล็กเคลือบดีบุก ขึ้นรูปง่าย พันธะโลหะ"],
+["🥄","ช้อนสแตนเลส","โลหะ","โลหะผสมเหล็ก–โครเมียม–นิกเกิล"],
+["🔩","น็อตและสลักเกลียวเหล็ก","โลหะ","เหล็กเป็นโลหะ แข็งแรง นำความร้อนได้"],
+["🍵","ถ้วยชามเซรามิก","เซรามิก","ทำจากดินเผา แข็ง เปราะ ทนความร้อน"],
+["🧱","อิฐแดง","เซรามิก","เผาจากดินเหนียว เป็นวัสดุอนินทรีย์ไม่ใช่โลหะ"],
+["🚽","สุขภัณฑ์/โถส้วม","เซรามิก","ทำจากดินขาวเคลือบเผาที่อุณหภูมิสูง"],
+["🥃","แก้วน้ำ","เซรามิก","แก้วจัดเป็นเซรามิกชนิดอสัณฐาน"],
+["🏗️","คอนกรีตเสริมเหล็ก","วัสดุคอมโพสิต","รวมคอนกรีต (เซรามิก) กับเหล็ก (โลหะ)"],
+["🚤","ตัวเรือไฟเบอร์กลาส","วัสดุคอมโพสิต","เส้นใยแก้วฝังในพอลิเมอร์เรซิน"],
+["🏸","ไม้แบดมินตันคาร์บอนไฟเบอร์","วัสดุคอมโพสิต","เส้นใยคาร์บอนเสริมแรงในเรซิน"],
+["🪑","เฟอร์นิเจอร์ไม้อัด","วัสดุคอมโพสิต","แผ่นไม้บางหลายชั้นประสานด้วยกาว"]];
+const N=15,LIM=15000;let Q,i,s,ok,W,T,t0,tm,lock;
+const $=id=>document.getElementById(id),show=x=>["s1","s2","s3"].forEach(k=>$(k).classList.toggle("on",k===x));
+function start(again){
+ if(!again){const g=$("gp").value.trim(),r=$("rm").value.trim();
+  if(!g||!r){$("err").textContent="กรุณากรอกเลขที่กลุ่มและห้องเรียน";return}
+  window.GR={g,r};}
+ Q=[...D].sort(()=>Math.random()-.5).slice(0,N);i=0;s=0;ok=0;W=[];T=0;
+ $("who").textContent="กลุ่ม "+GR.g+" · ห้อง "+GR.r;show("s2");render();}
+function render(){
+ lock=false;const q=Q[i];
+ $("em").textContent=q[0];$("nm").textContent=q[1];$("qn").textContent=(i+1)+"/"+N;
+ $("sc").textContent="คะแนน "+s;
+ $("fb").innerHTML='<span class="mut">เลือกประเภทของวัสดุให้เร็วและถูกต้อง</span>';
+ $("nx").style.visibility="hidden";
+ $("opts").innerHTML=C.map((c,k)=>'<button class="c'+(k<3?0:k-2)+'" data-c="'+c[0]+'" onclick="answer(this.dataset.c)">'+c[1]+"</button>").join("");
+ t0=performance.now();clearInterval(tm);tick();tm=setInterval(tick,100);}
+function tick(){
+ const e=performance.now()-t0,r=Math.max(0,LIM-e);
+ $("tt").textContent=(r/1000).toFixed(1);const b=$("tb");b.style.width=(r/LIM*100)+"%";
+ b.style.background=r>8000?"var(--ok)":r>4000?"var(--wn)":"var(--no)";
+ if(r<=0)answer(null);}
+function answer(c){
+ if(lock)return;lock=true;clearInterval(tm);
+ const q=Q[i],el=Math.min(performance.now()-t0,LIM),right=c===q[2];T+=el;
+ const pts=right?Math.round(50+50*(1-el/LIM)):0;s+=pts;
+ document.querySelectorAll("#opts button").forEach(x=>{x.disabled=true;if(x.dataset.c===q[2])x.classList.add("ok");else if(x.dataset.c===c)x.classList.add("no")});
+ if(right)ok++;else W.push(q);
+ const sec=(el/1000).toFixed(1);
+ $("fb").innerHTML=(right?"✅ <b>ถูก!</b> +"+pts+" คะแนน (ใช้ "+sec+" วิ)":c===null?"⏰ <b>หมดเวลา!</b> เฉลย: "+q[2]:"❌ <b>ผิด</b> เฉลย: "+q[2]+" (ใช้ "+sec+" วิ)")+"<br>"+q[3];
+ $("sc").textContent="คะแนน "+s;
+ $("nx").textContent=i===N-1?"ดูผลคะแนน":"ข้อต่อไป";$("nx").style.visibility="visible";}
+function next(){i++;if(i>=N)return end();render()}
+function end(){
+ show("s3");$("who2").textContent="กลุ่ม "+GR.g+" · ห้อง "+GR.r;
+ const max=N*100;$("fs").textContent=s+" / "+max;
+ const p=s/max;$("msg").textContent=p>=.85?"🏆 ยอดเยี่ยม ทั้งแม่นและเร็ว!":p>=.65?"👏 เก่งมาก":p>=.4?"👍 ผ่านเกณฑ์ ลองเร็วและแม่นขึ้นอีกนิด":"💪 ลองเล่นใหม่อีกครั้ง";
+ $("o").textContent=ok+" ข้อ";$("x").textContent=(N-ok)+" ข้อ";$("t").textContent=(T/1000).toFixed(0)+" วิ";
+ $("av").textContent="เวลาเฉลี่ย "+(T/N/1000).toFixed(1)+" วินาที/ข้อ";
+ $("wr").innerHTML=W.length?W.map(q=>"<span>"+q[0]+" "+q[1].replace(/\s*\(.*\)/,"")+" → "+q[2]+"</span>").join(""):"<span>ตอบถูกทุกข้อ 🎯</span>";}
+</script></body></html>
